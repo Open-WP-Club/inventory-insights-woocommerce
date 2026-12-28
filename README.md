@@ -20,9 +20,9 @@ WooCommerce Inventory Insights is a simple yet powerful plugin that allows admin
 
 ## Requirements
 
-- WordPress 5.0 or higher
+- WordPress 6.8 or higher
 - WooCommerce 5.0 or higher
-- PHP 7.4 or higher
+- PHP 8.2 or higher
 
 ## Installation
 

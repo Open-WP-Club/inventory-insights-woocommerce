@@ -9,9 +9,9 @@
  * Author URI: https://github.com/Open-WP-Club
  * Text Domain: woocommerce-inventory-insights
  * Domain Path: /languages
- * Requires at least: 5.0
+ * Requires at least: 6.8
  * Tested up to: 7.1.4
- * Requires PHP: 7.4
+ * Requires PHP: 8.2
  * WC requires at least: 5.0
  * WC tested up to: 11.2.2
  * License: GPL v2 or later
