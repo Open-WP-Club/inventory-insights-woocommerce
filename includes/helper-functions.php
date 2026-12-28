@@ -67,3 +67,18 @@ function wc_inventory_insights_debug_log($message, $data = null)
     error_log($log_message);
   }
 }
+
+/**
+ * Keep a spreadsheet from running text that starts like a formula.
+ *
+ * @param string $value Cell text
+ * @return string
+ */
+function wc_inventory_insights_csv_text($value)
+{
+  $value = (string) $value;
+  if ($value !== '' && strpos("=+-@\t\r", $value[0]) !== false) {
+    return "'" . $value;
+  }
+  return $value;
+}

@@ -244,16 +244,19 @@ function wc_inventory_insights_handle_csv_export()
 
   // Generate filename
   $export_suffix = ($export_type === 'selected') ? 'selected' : 'all';
-  $filename = 'inventory-insights-' . $export_suffix . '-' . date('Y-m-d-H-i-s') . '.csv';
+  $filename = 'inventory-insights-' . $export_suffix . '-' . current_time('Y-m-d-H-i-s') . '.csv';
 
   // Set headers for CSV download
-  header('Content-Type: text/csv');
+  header('Content-Type: text/csv; charset=utf-8');
   header('Content-Disposition: attachment; filename="' . $filename . '"');
   header('Pragma: no-cache');
   header('Expires: 0');
 
   // Open output stream
   $output = fopen('php://output', 'w');
+
+  // A byte order mark makes Excel read the file as UTF-8 (Cyrillic names).
+  echo "\xEF\xBB\xBF"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed byte order mark
 
   // Prepare CSV headers
   $csv_headers = array(
@@ -275,9 +278,9 @@ function wc_inventory_insights_handle_csv_export()
   // Add product data
   foreach ($products as $product) {
     $csv_row = array(
-      $product['name'],
-      $product['sku'],
-      $product['categories'],
+      wc_inventory_insights_csv_text($product['name']),
+      wc_inventory_insights_csv_text($product['sku']),
+      wc_inventory_insights_csv_text($product['categories']),
       $product['stock_quantity'],
     );
 

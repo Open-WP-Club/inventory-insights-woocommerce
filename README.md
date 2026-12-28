@@ -10,6 +10,7 @@ WooCommerce Inventory Insights is a simple yet powerful plugin that allows admin
 - **Filter by Product Attributes** - Search products by any product attribute (color, size, brand, etc.)
 - **Filter by Product Categories** - Optional category filter with hierarchical display
 - **Flexible Stock Monitoring** - Set minimum stock thresholds or view all products
+- **Variations Listed One by One** - A variable product shows each variation that keeps its own stock (filtered by the chosen attribute value), or one row when stock is kept on the parent
 - **Enhanced Results Display** - See product image, name, SKU, categories, current stock, and needed quantities
 - **CSV Export** - Export search results including categories for wholesale ordering
 - **Bulk Selection** - Select specific products for targeted export

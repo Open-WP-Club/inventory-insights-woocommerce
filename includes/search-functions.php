@@ -23,10 +23,15 @@ if (!defined('ABSPATH')) {
 function wc_inventory_insights_search_products($filter_type, $filter_value, $min_stock = null, $product_category = null)
 {
   $args = array(
-    'post_type' => array('product', 'product_variation'),
+    'post_type' => 'product',
     'post_status' => 'publish',
     'posts_per_page' => -1,
   );
+
+  // Tags, attributes and categories are stored on the parent product, so the
+  // query finds products; variations are added from their parent below.
+  $attribute_taxonomy = '';
+  $attribute_slug = '';
 
   // Build tax_query array
   $tax_query = array();
@@ -43,6 +48,9 @@ function wc_inventory_insights_search_products($filter_type, $filter_value, $min
     if (count($parts) === 2) {
       $attribute_name = $parts[0];
       $term_id = $parts[1];
+      $attribute_taxonomy = wc_attribute_taxonomy_name($attribute_name);
+      $term = get_term((int) $term_id, $attribute_taxonomy);
+      $attribute_slug = ($term && !is_wp_error($term)) ? $term->slug : '';
 
       $tax_query[] = array(
         'taxonomy' => wc_attribute_taxonomy_name($attribute_name),
@@ -76,29 +84,57 @@ function wc_inventory_insights_search_products($filter_type, $filter_value, $min
     $product = wc_get_product($post->ID);
     if (!$product) continue;
 
-    $stock_quantity = $product->get_stock_quantity();
-    $managing_stock = $product->get_manage_stock();
-    // Use 0 for products without stock management
-    $display_stock_quantity = $stock_quantity !== null ? $stock_quantity : 0;
+    $rows = array();
+    if ($product->is_type('variable')) {
+      // Stock kept on the parent is one row; stock kept on a variation is
+      // that variation's row. A variable parent has no stock of its own
+      // otherwise, so it is not listed as "0 in stock".
+      if ($product->get_manage_stock()) {
+        $rows[] = $product;
+      }
+      foreach ($product->get_children() as $variation_id) {
+        $variation = wc_get_product($variation_id);
+        if (!$variation || $variation->get_status() !== 'publish') continue;
+        if ($variation->get_manage_stock() === 'parent') continue;
+        if ($attribute_taxonomy !== '') {
+          // A variation keeps the term slug; an empty value means "any".
+          $variation_attributes = $variation->get_attributes();
+          $value = isset($variation_attributes[$attribute_taxonomy]) ? (string) $variation_attributes[$attribute_taxonomy] : '';
+          if ($value !== '' && $value !== $attribute_slug) continue;
+        }
+        $rows[] = $variation;
+      }
+    } else {
+      $rows[] = $product;
+    }
 
-    // If no minimum stock is set, include all products
-    // If minimum stock is set, only include products below threshold
-    $should_include = ($min_stock === null) || ($display_stock_quantity < $min_stock);
+    foreach ($rows as $item) {
+      $stock_quantity = $item->get_stock_quantity();
+      $managing_stock = $item->get_manage_stock() === true;
+      // Use 0 for products without stock management
+      $display_stock_quantity = ($managing_stock && $stock_quantity !== null) ? (int) $stock_quantity : 0;
 
-    if ($should_include) {
-      // Get product categories
+      // If no minimum stock is set, include all products
+      // If minimum stock is set, only include products below threshold
+      if ($min_stock !== null && $display_stock_quantity >= $min_stock) {
+        continue;
+      }
+
+      // Categories, image and edit screen belong to the parent product
       $product_categories = wp_get_post_terms($product->get_id(), 'product_cat', array('fields' => 'names'));
       $categories_list = is_array($product_categories) ? implode(', ', $product_categories) : '';
+      $image_id = $item->get_image_id() ? $item->get_image_id() : $product->get_image_id();
 
       $products[] = array(
-        'id' => $product->get_id(),
-        'name' => $product->get_name(),
-        'sku' => $product->get_sku(),
+        'id' => $item->get_id(),
+        'name' => $item->get_name(),
+        'sku' => $item->get_sku(),
         'stock_quantity' => $display_stock_quantity,
         'managing_stock' => $managing_stock,
         'categories' => $categories_list,
-        'image_url' => wp_get_attachment_image_url($product->get_image_id(), 'thumbnail'),
-        'edit_url' => get_edit_post_link($product->get_id()),
+        'image_url' => $image_id ? wp_get_attachment_image_url($image_id, 'thumbnail') : '',
+        // A raw URL: the script escapes it, so get_edit_post_link()'s &amp; would end up in the link
+        'edit_url' => admin_url('post.php?post=' . $product->get_id() . '&action=edit'),
         'needed_quantity' => $min_stock !== null ? max(0, $min_stock - $display_stock_quantity) : 0,
       );
     }
