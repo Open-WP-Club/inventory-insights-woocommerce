@@ -216,11 +216,11 @@ function wc_inventory_insights_handle_ajax_search()
 function wc_inventory_insights_handle_csv_export()
 {
   if (!wp_verify_nonce(isset($_POST['nonce']) ? $_POST['nonce'] : '', 'wc_inventory_insights_nonce')) {
-    wp_die(__('Security check failed.', 'woocommerce-inventory-insights'));
+    wp_die(esc_html__('Security check failed.', 'woocommerce-inventory-insights'));
   }
 
   if (!current_user_can('manage_woocommerce')) {
-    wp_die(__('You do not have permission to perform this action.', 'woocommerce-inventory-insights'));
+    wp_die(esc_html__('You do not have permission to perform this action.', 'woocommerce-inventory-insights'));
   }
 
   $filter_type  = sanitize_text_field(isset($_POST['filter_type']) ? $_POST['filter_type'] : '');

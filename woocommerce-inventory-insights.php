@@ -12,6 +12,7 @@
  * Requires at least: 6.8
  * Tested up to: 7.1.4
  * Requires PHP: 8.2
+ * Requires Plugins: woocommerce
  * WC requires at least: 5.0
  * WC tested up to: 11.2.2
  * License: GPL v2 or later
@@ -69,7 +70,7 @@ function wc_inventory_insights_woocommerce_missing_notice()
 {
 ?>
   <div class="notice notice-error">
-    <p><?php _e('WooCommerce Inventory Insights requires WooCommerce to be installed and activated.', 'woocommerce-inventory-insights'); ?></p>
+    <p><?php esc_html_e('WooCommerce Inventory Insights requires WooCommerce to be installed and activated.', 'woocommerce-inventory-insights'); ?></p>
   </div>
 <?php
 }
