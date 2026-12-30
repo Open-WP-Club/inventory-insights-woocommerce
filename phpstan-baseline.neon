@@ -1,0 +1,43 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Function wc_attribute_taxonomy_name not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: includes/ajax-handlers.php
+
+		-
+			message: '#^Function wc_get_attribute_taxonomies not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: includes/ajax-handlers.php
+
+		-
+			message: '#^Function wc_get_product not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: includes/ajax-handlers.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 10
+			path: includes/ajax-handlers.php
+
+		-
+			message: '#^Function wc_attribute_taxonomy_name not found\.$#'
+			identifier: function.notFound
+			count: 3
+			path: includes/search-functions.php
+
+		-
+			message: '#^Function wc_get_attribute_taxonomies not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: includes/search-functions.php
+
+		-
+			message: '#^Function wc_get_product not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: includes/search-functions.php
