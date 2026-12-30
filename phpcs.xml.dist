@@ -23,4 +23,14 @@
 			</property>
 		</properties>
 	</rule>
+
+	<!-- Both helpers return an integer (or null), so slashes cannot survive them. -->
+	<rule ref="WordPress.Security.ValidatedSanitizedInput">
+		<properties>
+			<property name="customUnslashingSanitizingFunctions" type="array">
+				<element value="wc_inventory_insights_sanitize_min_stock"/>
+				<element value="wc_inventory_insights_sanitize_product_category"/>
+			</property>
+		</properties>
+	</rule>
 </ruleset>
